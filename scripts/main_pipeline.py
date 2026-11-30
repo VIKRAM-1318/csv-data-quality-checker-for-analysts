@@ -23,6 +23,7 @@ import argparse
 import csv
 import io
 import json
+import math
 import re
 import sys
 from datetime import datetime
@@ -52,11 +53,13 @@ def _parse_line(line: str) -> list[str]:
 def load_rows(path: Path) -> tuple[list[str], list[list[str]]]:
     """Return (header, data rows). Blank lines are kept as empty rows so
     EMPTY_ROW can be detected; comment lines starting with '#' are skipped."""
-    raw_lines = path.read_text(encoding="utf-8").splitlines()
+    raw_lines = path.read_text(encoding="utf-8-sig").splitlines()
     lines = [ln for ln in raw_lines if not ln.lstrip().startswith("#")]
     if not lines:
         raise ValueError("Input CSV is empty")
     header = [h.strip() for h in _parse_line(lines[0])]
+    if not header or all(h == "" for h in header):
+        raise ValueError("Input CSV has an empty header")
     rows: list[list[str]] = []
     for ln in lines[1:]:
         if ln.strip() == "":
@@ -167,14 +170,14 @@ def audit_rows(header: list[str], rows: list[list[str]]) -> list[dict]:
                     amount = float(stripped)
                 except ValueError:
                     amount = None
-                if amount is None:
+                if amount is None or not math.isfinite(amount):
                     findings.append({
                         "row": idx,
                         "column": col,
                         "severity": "High",
                         "category": "Out-of-range numbers",
                         "rule": "OUT_OF_RANGE",
-                        "pattern": f"'{stripped}' is not a number",
+                        "pattern": f"'{stripped}' is not a finite number",
                         "evidence": f"Row {idx}: {col} = {stripped}",
                         "fix": f"Replace '{stripped}' with the real numeric "
                                f"{col} from the source, or remove the row if the "
@@ -230,7 +233,6 @@ def render_markdown(header: list[str], rows: list[list[str]],
     lines = [
         "# CSV Data Quality — Findings",
         "",
-        "Fictional sample data — no real customer or production data. "
         "Local audit only; the input file was not modified and no data "
         "left the machine.",
         "",
@@ -244,9 +246,11 @@ def render_markdown(header: list[str], rows: list[list[str]],
         "| --- | --- | --- | --- | --- | --- | --- |",
     ]
     for i, f in enumerate(findings, 1):
+        safe_pattern = str(f["pattern"]).replace("|", "\\|")
+        safe_col = str(f["column"]).replace("|", "\\|")
         lines.append(
-            f"| {i} | {f['severity']} | {f['row']} | {f['column']} | "
-            f"{f['category']} | {f['rule']} | {f['pattern']} |"
+            f"| {i} | {f['severity']} | {f['row']} | {safe_col} | "
+            f"{f['category']} | {f['rule']} | {safe_pattern} |"
         )
     lines += ["", "## Fixes", ""]
     for i, f in enumerate(findings, 1):

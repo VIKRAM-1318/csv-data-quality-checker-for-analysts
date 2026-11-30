@@ -41,6 +41,11 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Validate CSV data-quality audit output.")
     parser.add_argument("--markdown", required=True, help="Markdown report from main_pipeline.py")
     parser.add_argument("--json", required=True, help="JSON report from main_pipeline.py")
+    parser.add_argument(
+        "--allow-clean",
+        action="store_true",
+        help="Allow an empty findings list when auditing a clean CSV (quality_score == 100).",
+    )
     args = parser.parse_args(argv)
 
     errors: list[str] = []
@@ -70,7 +75,7 @@ def main(argv: list[str] | None = None) -> int:
         fail(errors, "findings is not a list")
         findings = []
 
-    if not findings:
+    if not findings and not args.allow_clean:
         fail(errors, "findings list is empty — expected at least one finding")
 
     if payload.get("total_findings") != len(findings):
