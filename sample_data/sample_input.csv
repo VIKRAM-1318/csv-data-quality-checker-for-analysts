@@ -1,0 +1,15 @@
+# Fictional sample data — all names, emails, states, and amounts are invented for testing only.
+# No real customer or production data is included.
+order_id,customer_name,email,state,order_date,amount,product
+1001,Alice Johnson,alice.johnson@example.com,California,2026-11-02,249.99,Wireless Mouse
+1002,Bob Martinez,bob.martinez@example.com,Texas,2026-11-03,129.50,Keyboard
+1003,Carol Nguyen,carol.nguyen@example,New York,2026-11-04,59.99,USB Hub
+1004,David Kim,david.kim@example.com,Florida,2026-13-01,349.00,Monitor
+1005,Emma Wilson,,Ohio,2026-11-06,89.99,Headphones
+1006,Frank Thompson,frank.thompson@example.com,texas,2026-11-07,199.99,Laptop Stand
+1007,Grace Lee,grace.lee@example.com,Illinois,2026-11-08,-45.00,Webcam
+1008,Henry Patel,henry.patel@example.com,Washington,2026-11-09,499.99,Desk Lamp
+1002,Bob Martinez,bob.martinez@example.com,Texas,2026-11-03,129.50,Keyboard
+1010,Ivy Chen,ivy.chen@example.com,Georgia,2026-11-10,79.99,Mouse Pad
+
+1011,Jack Brown,jack.brown@example.com,CALIFORNIA,2026-11-11,149.99,Speaker
